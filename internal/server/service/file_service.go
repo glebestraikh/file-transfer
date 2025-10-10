@@ -10,9 +10,9 @@ import (
 )
 
 const (
-	uploadDir         = "uploads"
+	uploadDir         = "uploads"         // директория для загрузок
 	maxFileSize       = 1_000_000_000_000 // 1 TB
-	maxFileNameLength = 4096
+	maxFileNameLength = 4096              // 4096 bytes
 )
 
 // FileService управляет файлами на сервере

@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"log"
 	"os"
+
+	"custom-file-transfer-protocol/internal/server/adapter/in"
+	"custom-file-transfer-protocol/internal/server/service"
 )
 
 func main() {
