@@ -2,6 +2,7 @@ package service
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sync"
@@ -87,7 +88,12 @@ func (s *FileService) CreateFile(name string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("failed to create file: %w", err)
 	}
-	file.Close()
+
+	err = file.Close()
+	if err != nil {
+		log.Printf("Failed to close file: %v", err)
+	}
+
 	return path, nil
 }
 
