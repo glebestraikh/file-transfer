@@ -100,11 +100,6 @@ func (tc *TransferService) SendFile(filePath string) error {
 	parts := strings.Split(remoteAddr, ":")
 	serverIP := parts[0]
 
-	// Если это локальный адрес, используем адрес сервера из connector
-	if serverIP == "127.0.0.1" || serverIP == "::1" {
-		serverIP = strings.Split(tc.connector.ServerAddr, ":")[0]
-	}
-
 	// Шаг 4: Отправляем файл
 	log.Println("Sending file data...")
 	if err := fileSender.AcceptAndSend(listener, serverIP, filePath); err != nil {
