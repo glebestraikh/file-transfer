@@ -20,7 +20,12 @@ func (l *TCPListener) Start(handler *ConnectionHandler) error {
 	if err != nil {
 		return err
 	}
-	defer listener.Close()
+	defer func(listener net.Listener) {
+		err := listener.Close()
+		if err != nil {
+			log.Printf("Failed to close listener: %v", err)
+		}
+	}(listener)
 
 	log.Printf("Listening on %s", l.addr)
 

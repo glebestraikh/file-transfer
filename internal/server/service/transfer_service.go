@@ -32,14 +32,24 @@ func (s *TransferService) ReceiveFile(clientAddr string, transferPort int, sessi
 	if err != nil {
 		return fmt.Errorf("failed to connect to client: %w", err)
 	}
-	defer conn.Close()
+	defer func(conn net.Conn) {
+		err := conn.Close()
+		if err != nil {
+			log.Printf("Failed to close connection: %v", err)
+		}
+	}(conn)
 
 	// Открываем файл для записи
 	file, err := os.OpenFile(session.FilePath, os.O_WRONLY, 0644)
 	if err != nil {
 		return fmt.Errorf("failed to open file: %w", err)
 	}
-	defer file.Close()
+	defer func(file *os.File) {
+		err := file.Close()
+		if err != nil {
+			log.Printf("Failed to close file: %v", err)
+		}
+	}(file)
 
 	// Запускаем мониторинг скорости
 	speedMonitor := newSpeedMonitor(session)
@@ -49,7 +59,10 @@ func (s *TransferService) ReceiveFile(clientAddr string, transferPort int, sessi
 	// Читаем данные
 	buffer := make([]byte, bufferSize)
 	for session.ReceivedSize < session.ExpectedSize {
-		conn.SetReadDeadline(time.Now().Add(clientTimeout))
+		err := conn.SetReadDeadline(time.Now().Add(clientTimeout))
+		if err != nil {
+			return err
+		}
 
 		n, err := conn.Read(buffer)
 		if err != nil {
