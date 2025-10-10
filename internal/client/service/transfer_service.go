@@ -11,8 +11,6 @@ import (
 	"custom-file-transfer-protocol/internal/client/adapter/out"
 )
 
-const transferPort = 4444
-
 // TransferService управляет процессом передачи файла
 type TransferService struct {
 	connector *out.TCPConnector
@@ -76,7 +74,7 @@ func (tc *TransferService) SendFile(filePath string) error {
 	localAddr := tc.connector.LocalAddr().(*net.TCPAddr)
 	localIP := localAddr.IP.String()
 
-	fileSender := out.NewFileSender(transferPort)
+	fileSender := out.NewFileSender(0)
 	listener, err := fileSender.StartListener(localIP)
 	if err != nil {
 		return err
@@ -88,10 +86,12 @@ func (tc *TransferService) SendFile(filePath string) error {
 		}
 	}(listener)
 
-	log.Printf("Listening for data transfer on %s:%d", localIP, transferPort)
+	// Получаем выделенный порт
+	actualPort := listener.Addr().(*net.TCPAddr).Port
+	log.Printf("Listening for data transfer on %s:%d", localIP, actualPort)
 
 	// Шаг 3: Уведомляем сервер о готовности
-	if err := tc.connector.SendStartTransfer(transferPort); err != nil {
+	if err := tc.connector.SendStartTransfer(actualPort); err != nil {
 		return fmt.Errorf("failed to send start_transfer: %w", err)
 	}
 
