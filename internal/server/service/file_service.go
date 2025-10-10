@@ -98,8 +98,10 @@ func (s *FileService) DeleteFile(path string) error {
 
 // fileExists проверяет существование файла на диске
 func (s *FileService) fileExists(name string) bool {
-	path := filepath.Join(uploadDir, name)
-	_, err := os.Stat(path)
+	_, err := os.Stat(name)
+	if os.IsNotExist(err) {
+		return false
+	}
 	return err == nil
 }
 
