@@ -14,7 +14,7 @@ import (
 const (
 	bufferSize    = 32 * 1024 // 32 KB
 	clientTimeout = time.Minute
-	speedInterval = 3 * time.Second
+	speedInterval = 1 * time.Second
 )
 
 // TransferService управляет передачей данных файла
