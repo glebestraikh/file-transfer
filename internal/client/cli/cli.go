@@ -7,13 +7,13 @@ import (
 	"os"
 )
 
-type CliArgs struct {
+type Args struct {
 	Address string
 	Port    int
 	File    string
 }
 
-func Parse() *CliArgs {
+func Parse() *Args {
 	addr := flag.String("address", "", "Server address (required)")
 	port := flag.Int("port", 0, "Server port (required)")
 	file := flag.String("file", "", "File path to transfer (required)")
@@ -35,7 +35,7 @@ func Parse() *CliArgs {
 		os.Exit(1)
 	}
 
-	return &CliArgs{
+	return &Args{
 		Address: *addr,
 		Port:    *port,
 		File:    *file,
