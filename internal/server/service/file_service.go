@@ -17,8 +17,7 @@ const (
 
 // FileService управляет файлами на сервере
 type FileService struct {
-	mu          sync.Mutex
-	activeFiles map[string]bool // имя файла -> занят ли
+	mu sync.Mutex
 }
 
 func NewFileService() *FileService {
@@ -27,9 +26,7 @@ func NewFileService() *FileService {
 		panic(fmt.Sprintf("Failed to create upload directory: %v", err))
 	}
 
-	return &FileService{
-		activeFiles: make(map[string]bool),
-	}
+	return &FileService{}
 }
 
 // ValidateFileInfo проверяет корректность метаданных файла
@@ -62,22 +59,13 @@ func (s *FileService) ReserveFileName(originalName string) (finalName string, re
 	defer s.mu.Unlock()
 
 	// Проверяем, свободно ли оригинальное имя
-	if !s.activeFiles[originalName] && !s.fileExists(originalName) {
-		s.activeFiles[originalName] = true
+	if !s.fileExists(originalName) {
 		return originalName, false
 	}
 
 	// Генерируем уникальное имя
-	finalName = s.generateUniqueName(originalName)
-	s.activeFiles[finalName] = true
-	return finalName, true
-}
-
-// ReleaseFileName освобождает зарезервированное имя
-func (s *FileService) ReleaseFileName(name string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	delete(s.activeFiles, name)
+	uniqueName := s.generateUniqueName(originalName)
+	return uniqueName, true
 }
 
 // CreateFile создаёт пустой файл для записи
@@ -103,10 +91,8 @@ func (s *FileService) DeleteFile(path string) error {
 
 // fileExists проверяет существование файла на диске
 func (s *FileService) fileExists(name string) bool {
-	_, err := os.Stat(name)
-	if os.IsNotExist(err) {
-		return false
-	}
+	path := filepath.Join(uploadDir, name)
+	_, err := os.Stat(path)
 	return err == nil
 }
 
@@ -117,7 +103,7 @@ func (s *FileService) generateUniqueName(original string) string {
 
 	for i := 1; ; i++ {
 		candidate := fmt.Sprintf("%s_(%d)%s", base, i, ext)
-		if !s.activeFiles[candidate] && !s.fileExists(candidate) {
+		if !s.fileExists(candidate) {
 			return candidate
 		}
 	}

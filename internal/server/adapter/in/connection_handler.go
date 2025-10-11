@@ -131,7 +131,6 @@ func (h *ConnectionHandler) handleFileInfo(conn net.Conn, msg map[string]interfa
 	// Создаём файл
 	path, err := h.fileService.CreateFile(finalName)
 	if err != nil {
-		h.fileService.ReleaseFileName(finalName)
 		log.Printf("[%s] Failed to create file: %v", session.ClientAddr, err)
 		h.responder.WriteError(conn, "Failed to create file")
 		return false
@@ -211,10 +210,5 @@ func (h *ConnectionHandler) cleanup(session *model.Session) {
 		if err := h.fileService.DeleteFile(session.FilePath); err != nil {
 			log.Printf("[%s] Failed to delete file: %v", session.ClientAddr, err)
 		}
-	}
-
-	// Освобождаем имя файла
-	if session.FilePath != "" {
-		h.fileService.ReleaseFileName(session.FilePath)
 	}
 }
